@@ -90,9 +90,39 @@ class FlightGearMultiplayerPacket:
         self.angular_acceleration = angular_acceleration
 
     def encode(self) -> bytes:
-        header = struct.pack('!6I8s', self.magic, self.version, self.msg_id, self.msg_len, self.req_range_nm, self.reply_port, self.callsign) # '!6I8s' enforces max length of 32 bytes
-        payload = struct.pack(self.model_name, self.time, self.lag, self.position, self.orientation, self.velocity, self.angular_accelleration, self.linear_acceleration, self.angular_accelleration)
-        return header + payload
+        payload = bytearray()
+        payload += self.model_name.encode("utf-8")[:96].ljust(96, b"\0")
+        payload += struct.pack(">d", self.time)
+        payload += struct.pack(">d", self.lag)
+        payload += struct.pack(">ddd", *self.position)
+        payload += struct.pack(">fff", *self.orientation)
+        payload += struct.pack(">fff", *self.velocity)
+        payload += struct.pack(">fff", *self.angular_velocity)
+        payload += struct.pack(">fff", *self.linear_acceleration)
+        payload += struct.pack(">fff", *self.angular_acceleration)
+        payload += b"\0" * 4   # Padding to make the data size a multiple of 8 bytes     
+
+        msg_len = HEADER_SIZE + len(payload)
+
+        header = bytearray(HEADER_SIZE)
+        offset = 0
+        header[offset:offset+4] = struct.pack(">I", self.magic)
+        offset += 4
+        header[offset:offset+4] = struct.pack(">I", self.version)
+        offset += 4
+        header[offset:offset+4] = struct.pack(">I", self.msg_id)
+        offset += 4
+        header[offset:offset+4] = struct.pack(">I", msg_len)
+        offset += 4
+        header[offset:offset+4] = struct.pack(">f", self.req_range_nm)
+        offset += 4
+        header[offset:offset+4] = struct.pack(">I", self.reply_port)
+        offset += 4
+        cs = self.callsign.encode("utf-8") if isinstance(self.callsign, str) else self.callsign
+        header[offset:offset+8] = cs[:8].ljust(8, b"\0")
+        offset += 8
+
+        return bytes(header + payload)
 
     @classmethod
     def decode(cls, packet: bytes) -> "FlightGearMultiplayerPacket":
