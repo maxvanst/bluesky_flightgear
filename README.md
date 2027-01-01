@@ -21,24 +21,36 @@ This project is an extension plugin to <b>'BlueSky - The Open Air Traffic Simula
    ```
    or use the ZIP download
 3) Make sure bluesky_flightgear directory is inside the BlueSky plugin folder 
-4) Add the following network details in settings.cfg of BlueSky on how to receive from and send to FlightGear:
-   ```sh
-   flightgear_recv_interface = 'localhost'
-   flightgear_recv_port = '5000'
-   ```
 
 ## Running with FlightGear
 1) Start FlightGear
 2) Within the main launcher window scroll down to additional settings of FlightGear and add the following items:
+
+   ### Locahost:
    ```sh
-      --multiplay=out,10,localhost,5000 
-      --multiplay=in,10,localhost,5001
+      --multiplay=out,10,localhost,11002
+      --multiplay=in,10,localhost,5000
       --callsign=PHLAB
       --airport=EHRD
       --disable-ai-traffic 
    ```
-3) Make sure the networking interfaces and ports match the BlueSky server's settings.cfg.
-4) Start BlueSky: ``` PLUGINS FLIGHTGEAR ``` should load the plugin
+
+   ### Other interfaces:
+   For example, `192.168.1.45` is the BlueSky host and `192.168.1.20` is the FlightGear client. Ensure the firewall on both machines allows the UDP connection on the required port per client.
+   ```sh
+      --multiplay=out,10,192.168.1.45,11002
+      --multiplay=in,10,192.168.1.20,5000
+      --callsign=PHLAB
+      --airport=EHRD
+      --disable-ai-traffic 
+   ```
+
+3) Add the following network details in settings.cfg of BlueSky on how to receive from and send to FlightGear:
+   ```sh
+   flightgear_recv_interface = 'localhost' or '192.168.1.45' etc.
+   flightgear_recv_port = '11002'
+   ```
+4) Start BlueSky: ``` PLUGINS FLIGHTGEAR ``` will load the plugin
 5) Start the plugin: ``` FLIGHTGEAR ON ```
 
 ## BlueSky command overview
@@ -52,7 +64,7 @@ This project is an extension plugin to <b>'BlueSky - The Open Air Traffic Simula
 Place the [launch.json](tools/debug/launch.json) inside .vscode to allow BlueSky plugin debug.
 
 ### Wireshark
-Place the [flightgear.lua](tools/wireshark/flightgear.lua) inside the plugin folder of Wireshark. This allows easier identification and filtering of the FlightGear Multiplayer Protocol
+Place the [flightgear.lua](tools/wireshark/flightgear.lua) inside the plugin folder of Wireshark. This allows easier identification and filtering of the FlightGear Multiplayer Protocol.
 
 ## License
 Distributed under the MIT License. See `LICENSE` for more information.
